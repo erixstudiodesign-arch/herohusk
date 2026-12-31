@@ -1,0 +1,57 @@
+
+1
+PROMPT MESTRE — PARTE 1
+prompt mestre
+Coloquei um vídeo de animação de personagem em `public/character.mp4`. O vídeo apresenta um
+personagem contra um fundo sólido cuja cabeça gira em 8 poses direcionais (sentido
+horário/anti-horário), com uma pose neutra olhando diretamente para a câmera no final.
+Quero que você construa uma seção hero de portfólio de luxo, digna de prêmios, com uma animação de
+personagem com rastreamento de cursor ultrassuave, sem lag e sem ghosting.
+### RESTRIÇÕES TÉCNICAS CRÍTICAS (NÃO VIOLAR):
+1. **NÃO USE TRANSFORMAÇÕES 3D DE CSS NA PÁGINA/VÍDEO:** Nunca use `perspective`, `rotateX` ou
+`rotateY` no canvas ou no contêiner. A página e o corpo do personagem devem permanecer 100% imóveis.
+APENAS a cabeça do personagem deve girar.
+2. **NÃO FAÇA SEEK NEM REPRODUZA O VÍDEO MP4 EM TEMPO DE EXECUÇÃO NO NAVEGADOR:** MP4s gerados têm
+apenas 1 keyframe. O seek via `video.currentTime` no navegador causa lag severo e travamentos, e
+chamar `video.play()` causa reprodução descontrolada em segundo plano.
+3. **PRÉ-EXTRAIA FRAMES WEBP COM PYTHON / OPENCV:**
+ - Escreva um script Python usando `cv2` para inspecionar a contagem de frames e a linha do tempo
+do vídeo.
+ - Identifique os números exatos dos frames para as 8 direções da bússola (CIMA, CIMA-DIREITA,
+DIREITA, BAIXO-DIREITA, BAIXO, BAIXO-ESQUERDA, ESQUERDA, CIMA-ESQUERDA) e o frame neutro CENTRO.
+ - Pré-extraia 64 frames WebP de alta qualidade ao longo da trajetória circular de 360° da rotação
+da cabeça para `public/frames/` (cada frame a ~5,6° do anterior), mais `center.webp`.
+4. **RENDERIZADOR CANVAS A 60 FPS SEM GHOSTING:**
+ - Pré-carregue os frames no React em um array de imagens.
+ - Em um loop `requestAnimationFrame`, calcule o ângulo do cursor em relação ao centro do rosto do
+personagem (`atan2(dy, dx)`).
+ - Use lerp angular circular pelo caminho mais curto (`lerpAngle`) com um fator de resposta rápido
+(`~0.26`) para que ele acompanhe em ~35ms sem lag.
+ - Mapeie o ângulo suavizado para o índice de frame mais próximo (0..63).
+ - Desenhe **EXATAMENTE UM frame nítido com 100% de opacidade** no canvas. NÃO faça alpha-blend de
+frames sobrepostos (o alpha blending cria ghosting de rosto duplo).
+5. **CONTATO VISUAL NO CENTRO (ZONA MORTA):**
+ - Quando o cursor estiver perto do rosto do personagem (dentro de ~12% do raio da tela), alterne
+para `center.webp` para que ela olhe diretamente nos olhos do usuário.
+6. **FUNDO SEM EMENDAS:**
+ - Detecte a cor hexadecimal RGB exata do fundo do vídeo e faça o fundo da página e do canvas
+corresponder a ela de forma contínua.
+
+
+
+2
+### DESIGN DA UI E DA SEÇÃO HERO:
+- **Tela cheia:** O canvas deve cobrir toda a viewport (`100vw`, `100vh`, `object-fit: cover`).
+- **Cabeçalho:** Uma pílula de navegação flutuante em vidro fosco, centralizada no topo da página
+(`[WORK]`, `[ABOUT]`, `[CONTACT]`) com `backdrop-filter: blur(20px)`.
+- **Tipografia do Hero (inferior esquerdo):**
+ - "Hi, I'm" em uma sans-serif moderna, limpa e espaçada.
+ - Nome (ex.: "Lohitha") em uma fonte cursiva grande e elegante (como a 'Dancing Script' do Google
+Fonts) com uma sutil sombra suave.
+ - Uma bio compacta de 3 linhas sobre Desenvolvimento Full Stack (largura máxima ~340px) que não
+sobrecarregue o personagem.
+ - Dois elegantes botões brancos em formato de pílula: `Resume` (branco sólido com ícone de seta) e
+`Let's Talk` (vidro fosco/borda branca).
+- **Cursor Magnético Personalizado:** Um ponto de cursor branco brilhante personalizado com um anel
+de aura suave que o segue e aumenta de escala ao passar sobre elementos interativos
+
